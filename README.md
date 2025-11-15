@@ -57,7 +57,7 @@ Emerson Victor
 👉 GitHub: https://github.com/VictorMarquess
 
 Gustavo Santos Barra 
-👉 GitHub: 
+👉 GitHub: https://github.com/Guuzra
 
 Khauan Gabriel 
 👉 GitHub: https://github.com/KhauaG
