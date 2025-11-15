@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(90deg, #2A7B9B 0%, #3C91AF 50%, #A2CFE0 100%);
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  background: #fff;
+  margin: 40px auto;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header .icon {
+  font-size: 35px;
+  color: #2ca3a0;
+}
+
+.header h1 {
+  font-size: 24px;
+  margin: 0;
+  color: #333;
+}
+
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.btn-novo {
+  background-color: #2ca3a0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-novo:hover {
+  background-color: #23918e;
+  transform: translateY(-2px);
+}
+
+.btn-faq {
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-faq:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+
+h2 {
+  margin-top: 30px;
+  color: #333;
+  font-size: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+table th,
+table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+th {
+  color: #333;
+}
+
+.status.aberto {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+
+.formulario {
+  display: none;
+  margin-top: 30px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.input-box {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.input-box label {
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.input-box input,
+.input-box select,
+.input-box textarea {
+  padding: 12px;
+  border: 2px solid rgba(44, 163, 160, 0.3);
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+  font-family: "Poppins", sans-serif;
+}
+
+.input-box input:focus,
+.input-box select:focus,
+.input-box textarea:focus {
+  border-color: #2ca3a0;
+}
+
+
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-cancelar {
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 40px;
+  padding: 10px 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-cancelar:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.btn-enviar {
+  background-color: #2ca3a0;
+  color: white;
+  border: none;
+  border-radius: 40px;
+  padding: 10px 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.btn-enviar:hover {
+  background-color: #23918e;
+  transform: translateY(-2px);
+}
+
+
+.voltar-container {
+  margin-top: 25px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-voltar {
+  background-color: #2ca3a0;
+  color: white;
+  border: none;
+  border-radius: 40px;
+  padding: 10px 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.btn-voltar:hover {
+  background-color: transparent;
+  color: #2ca3a0;
+  border: 2px solid #2ca3a0;
+  transform: translateY(-2px);
+}

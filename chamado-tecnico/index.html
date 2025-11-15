@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chamado Técnico - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">🧰</div>
+      <h1>Detalhes do Chamado</h1>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-neutro" onclick="window.location.href='../acompanharchamados/index.html'">📋 Acompanhar Chamados</button>
+    </div>
+
+    <div class="info-box" id="infoChamado">
+      <p>Carregando detalhes...</p>
+    </div>
+
+    <div class="action-box">
+      <button class="btn-assumir" id="btnAssumir" onclick="assumirChamado()">🛠️ Assumir Chamado</button>
+      <button class="btn-atualizar" onclick="atualizarChamado()">🔄 Atualizar Status</button>
+    </div>
+
+    <div class="feedback-box">
+      <h2>Registrar Feedback</h2>
+      <textarea id="feedback" placeholder="Descreva as ações realizadas, solução aplicada ou observações..." rows="4"></textarea>
+      <button class="btn-salvar" onclick="salvarFeedback()">💾 Salvar Feedback</button>
+    </div>
+
+    <div class="voltar-container">
+      <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/chamados";
+    const tecnico = JSON.parse(localStorage.getItem("usuario")); // técnico logado
+    const params = new URLSearchParams(window.location.search);
+    const chamadoId = params.get("id"); // ex: chamado-tecnico/index.html?id=5
+
+    let chamadoAtual = null;
+
+    async function carregarChamado() {
+      const info = document.getElementById("infoChamado");
+
+      try {
+        const resp = await fetch(API_URL);
+        const chamados = await resp.json();
+        chamadoAtual = chamados.find(c => c.id == chamadoId);
+
+        if (!chamadoAtual) {
+          info.innerHTML = "<p>❌ Chamado não encontrado.</p>";
+          return;
+        }
+
+        info.innerHTML = `
+          <p><strong>ID do Chamado:</strong> #${chamadoAtual.id}</p>
+          <p><strong>Data / Hora:</strong> ${new Date(chamadoAtual.criadoEm).toLocaleString("pt-BR")}</p>
+          <p><strong>Solicitante:</strong> Usuário #${chamadoAtual.usuarioId}</p>
+          <p><strong>Setor:</strong> ${chamadoAtual.categoria}</p>
+          <p><strong>Prioridade:</strong> ${chamadoAtual.prioridade}</p>
+          <p><strong>Status:</strong> <span class="status">${chamadoAtual.status}</span></p>
+          <p><strong>Descrição:</strong><br>${chamadoAtual.descricao}</p>
+        `;
+
+        if (chamadoAtual.status !== "Aberto") {
+          document.getElementById("btnAssumir").disabled = true;
+          document.getElementById("btnAssumir").textContent = "Chamado já assumido";
+        }
+
+      } catch (err) {
+        console.error(err);
+        info.innerHTML = "<p>Erro ao carregar chamado.</p>";
+      }
+    }
+
+    async function assumirChamado() {
+      if (!chamadoAtual) return;
+
+      try {
+        const resp = await fetch(`${API_URL}/${chamadoAtual.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            Status: "Em andamento",
+            TecnicoId: tecnico.id
+          })
+        });
+
+        if (!resp.ok) {
+          alert("❌ Erro ao assumir o chamado.");
+          return;
+        }
+
+        alert("✅ Chamado assumido com sucesso!");
+        carregarChamado();
+      } catch (err) {
+        console.error(err);
+        alert("❌ Falha ao se comunicar com a API.");
+      }
+    }
+
+    async function atualizarChamado() {
+      if (!chamadoAtual) return;
+
+      const novoStatus = prompt("Digite o novo status (Aberto / Em andamento / Concluído):", chamadoAtual.status);
+      if (!novoStatus) return;
+
+      try {
+        const resp = await fetch(`${API_URL}/${chamadoAtual.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Status: novoStatus })
+        });
+
+        if (!resp.ok) {
+          alert("❌ Falha ao atualizar o status.");
+          return;
+        }
+
+        alert("🔄 Status atualizado com sucesso!");
+        carregarChamado();
+      } catch (err) {
+        console.error(err);
+        alert("❌ Falha de comunicação com a API.");
+      }
+    }
+
+    async function salvarFeedback() {
+      const texto = document.getElementById("feedback").value.trim();
+      if (!texto) {
+        alert("⚠️ Escreva um feedback antes de salvar!");
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_URL}/${chamadoAtual.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Feedback: texto })
+        });
+
+        if (!resp.ok) {
+          alert("❌ Erro ao salvar feedback.");
+          return;
+        }
+
+        alert("💾 Feedback registrado com sucesso!");
+        document.getElementById("feedback").value = "";
+      } catch (err) {
+        console.error(err);
+        alert("❌ Falha ao salvar feedback.");
+      }
+    }
+
+    function voltar() {
+      window.location.href = "../login page/index.html";
+    }
+
+    window.addEventListener("DOMContentLoaded", carregarChamado);
+  </script>
+</body>
+
+</html>

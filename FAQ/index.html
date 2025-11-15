@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">❓</div>
+      <h1>FAQ - Perguntas Frequentes</h1>
+    </div>
+
+    
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Digite uma palavra-chave (ex: chamado, senha, relatório...)" onkeyup="filtrarPerguntas()" />
+    </div>
+
+    
+    <div class="faq-list" id="faqList">
+
+      <div class="faq-item">
+        <button class="faq-question">📌 O que é o sistema HelpSeek?</button>
+        <div class="faq-answer">
+          <p>O HelpSeek é um sistema de suporte técnico e gestão de chamados que permite que colaboradores, técnicos e administradores abram, acompanhem e solucionem chamados de forma prática e integrada.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">🔐 Como faço login no sistema?</button>
+        <div class="faq-answer">
+          <p>Para acessar, use seu e-mail e senha cadastrados. O administrador é responsável por criar os usuários e definir seus papéis (colaborador, técnico ou administrador).</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">🧑‍💻 Como abrir um novo chamado?</button>
+        <div class="faq-answer">
+          <p>Na tela principal, clique em “+ Novo Chamado”, preencha o assunto, descrição, setor e prioridade, e clique em “Cadastrar”.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">🛠️ Como o técnico visualiza os chamados atribuídos?</button>
+        <div class="faq-answer">
+          <p>O técnico acessa o painel “Painel do Técnico”, onde são listados todos os chamados atribuídos a ele, podendo alterar o status ou concluir.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">📊 O que contém na área de Relatórios?</button>
+        <div class="faq-answer">
+          <p>Os relatórios apresentam dados como número de chamados abertos, em andamento e finalizados, auxiliando o administrador e técnicos na gestão do suporte.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">🔁 O que fazer se minha senha estiver incorreta?</button>
+        <div class="faq-answer">
+          <p>Entre em contato com o administrador do sistema, pois apenas ele pode redefinir sua senha.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">🧾 Posso anexar arquivos aos chamados?</button>
+        <div class="faq-answer">
+          <p>Sim. Ao abrir um novo chamado, há um campo para anexar imagens ou documentos que ajudem na descrição do problema.</p>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <div class="voltar-container">
+      <button class="btn-voltar" onclick="history.back()">← Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    
+    const perguntas = document.querySelectorAll('.faq-question');
+    perguntas.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
+        const answer = btn.nextElementSibling;
+        answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+      });
+    });
+
+    
+    function filtrarPerguntas() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const faqItems = document.querySelectorAll(".faq-item");
+
+      faqItems.forEach(item => {
+        const question = item.querySelector(".faq-question").textContent.toLowerCase();
+        const answer = item.querySelector(".faq-answer p").textContent.toLowerCase();
+
+        if (question.includes(input) || answer.includes(input)) {
+          item.style.display = "block";
+        } else {
+          item.style.display = "none";
+        }
+      });
+    }
+  </script>
+
+  <script>
+    function voltar() {
+      if (document.referrer && document.referrer !== window.location.href) {
+        history.back();
+      } else {
+        window.location.href = "../login page/index.html";
+      }
+    }
+  </script>
+</body>
+</html>

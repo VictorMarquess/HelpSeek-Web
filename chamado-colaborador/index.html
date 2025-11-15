@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Área do Colaborador - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">💼</div>
+      <h1>Meus Chamados</h1>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-novo" onclick="abrirFormulario()">➕ Novo Chamado</button>
+      <button class="btn-faq" onclick="window.location.href='../faq/index.html'">❓ FAQ</button>
+    </div>
+
+    <h2>Chamados Criados</h2>
+    <table id="tabelaChamados">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Data</th>
+          <th>Setor</th>
+          <th>Assunto</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- FORMULÁRIO -->
+    <div class="formulario" id="formChamado" style="display:none;">
+      <h2>Abrir Novo Chamado</h2>
+
+      <div class="input-box">
+        <label for="assunto">Assunto</label>
+        <input type="text" id="assunto" placeholder="Descreva o problema (ex: Erro no login)" required oninput="definirPrioridade()" />
+      </div>
+
+      <div class="input-box">
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" rows="4" placeholder="Explique o problema com detalhes" required></textarea>
+      </div>
+
+      <div class="input-box">
+        <label for="setor">Setor</label>
+        <select id="setor" required>
+          <option value="" disabled selected hidden>Selecione o setor</option>
+          <option value="Administrativo">Administrativo</option>
+          <option value="Financeiro">Financeiro</option>
+          <option value="RH">Recursos Humanos</option>
+          <option value="Infraestrutura">Infraestrutura</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+
+      <div class="input-box">
+        <label for="prioridade">Prioridade</label>
+        <input type="text" id="prioridade" readonly placeholder="Definida automaticamente" />
+      </div>
+
+      <div class="button-group">
+        <button class="btn-cancelar" type="button" onclick="fecharFormulario()">Cancelar</button>
+        <button class="btn-enviar" type="button" onclick="criarChamado()">Enviar</button>
+      </div>
+    </div>
+
+    <div class="voltar-container">
+      <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/chamados";
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    if (!usuario) {
+      alert("Sessão expirada. Faça login novamente.");
+      window.location.href = "../login page/index.html";
+    }
+
+    // 🔹 Abre e fecha o formulário
+    function abrirFormulario() {
+      document.getElementById("formChamado").style.display = "block";
+    }
+    function fecharFormulario() {
+      document.getElementById("formChamado").style.display = "none";
+    }
+
+    // 🔹 Define prioridade automaticamente
+    function definirPrioridade() {
+      const assunto = document.getElementById("assunto").value.toLowerCase();
+      const prioridade = document.getElementById("prioridade");
+
+      if (assunto.includes("urgente") || assunto.includes("erro") || assunto.includes("falha") || assunto.includes("sistema")) {
+        prioridade.value = "Alta";
+        prioridade.style.color = "#e63946";
+      } else if (assunto.includes("lento") || assunto.includes("demora") || assunto.includes("parcial")) {
+        prioridade.value = "Média";
+        prioridade.style.color = "#f59e0b";
+      } else if (assunto.includes("duvida") || assunto.includes("ajuda")) {
+        prioridade.value = "Baixa";
+        prioridade.style.color = "#10b981";
+      } else {
+        prioridade.value = "Normal";
+        prioridade.style.color = "#333";
+      }
+    }
+
+    // 🔹 Cria novo chamado na API
+    async function criarChamado() {
+      const assunto = document.getElementById("assunto").value.trim();
+      const descricao = document.getElementById("descricao").value.trim();
+      const setor = document.getElementById("setor").value;
+      const prioridade = document.getElementById("prioridade").value || "Normal";
+
+      if (!assunto || !descricao || !setor) {
+        alert("⚠️ Preencha todos os campos antes de enviar!");
+        return;
+      }
+
+      const novoChamado = {
+        Titulo: assunto,
+        Descricao: descricao,
+        Categoria: setor,
+        Prioridade: prioridade,
+        Status: "Aberto",
+        UsuarioId: usuario.id
+      };
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(novoChamado)
+        });
+
+        console.log("Status da resposta:", resp.status);
+        const texto = await resp.text();
+        console.log("Corpo:", texto);
+
+        if (!resp.ok) {
+          alert("❌ Erro ao criar o chamado. Verifique os dados ou o servidor.");
+          return;
+        }
+
+        alert("✅ Chamado criado com sucesso!");
+        fecharFormulario();
+        document.getElementById("formChamado").reset();
+        await carregarChamados(); // Atualiza a lista sem recarregar a página
+      } catch (err) {
+        console.error("Erro de conexão:", err);
+        alert("❌ Falha de comunicação com a API.");
+      }
+    }
+
+    // 🔹 Carrega os chamados do usuário logado
+    async function carregarChamados() {
+      const tbody = document.querySelector("#tabelaChamados tbody");
+      tbody.innerHTML = "<tr><td colspan='6'>Carregando...</td></tr>";
+
+      try {
+        const resp = await fetch(API_URL);
+        if (!resp.ok) throw new Error("Erro ao buscar chamados");
+
+        const todos = await resp.json();
+        const meusChamados = todos.filter(c => c.usuarioId === usuario.id);
+
+        tbody.innerHTML = "";
+
+        if (meusChamados.length === 0) {
+          tbody.innerHTML = "<tr><td colspan='6'>Você ainda não possui chamados.</td></tr>";
+          return;
+        }
+
+        meusChamados.forEach(c => {
+          const dataCriacao = new Date(c.criadoEm).toLocaleDateString("pt-BR");
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${c.id}</td>
+            <td>${dataCriacao}</td>
+            <td>${c.categoria || "-"}</td>
+            <td>${c.titulo}</td>
+            <td>${c.prioridade || "-"}</td>
+            <td>${c.status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Erro ao carregar chamados:", err);
+        tbody.innerHTML = "<tr><td colspan='6'>❌ Erro ao carregar chamados.</td></tr>";
+      }
+    }
+
+    // 🔹 Logout
+    function voltar() {
+      localStorage.removeItem("usuario");
+      window.location.href = "../login page/index.html";
+    }
+
+    // Inicializa automaticamente
+    window.addEventListener("DOMContentLoaded", carregarChamados);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acompanhar Chamados - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">📊</div>
+      <h1>Acompanhar Chamados</h1>
+    </div>
+
+    <div class="filter-box">
+      <input type="text" id="busca" placeholder="Pesquisar por usuário, setor ou status..." />
+      <select id="filtroStatus">
+        <option value="">Todos os Status</option>
+        <option value="Aberto">Aberto</option>
+        <option value="Em andamento">Em andamento</option>
+        <option value="Fechado">Fechado</option>
+      </select>
+    </div>
+
+    <h2>Lista Geral de Chamados</h2>
+    <table id="tabelaChamados">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Data</th>
+          <th>Usuário</th>
+          <th>Setor</th>
+          <th>Descrição</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+          <th>Técnico</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="9">Carregando chamados...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="voltar-container">
+      <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/chamados";
+    const tecnico = JSON.parse(localStorage.getItem("usuario"));
+
+    if (!tecnico) {
+      alert("Sessão expirada. Faça login novamente.");
+      window.location.href = "../login page/index.html";
+    }
+
+    const busca = document.getElementById("busca");
+    const filtroStatus = document.getElementById("filtroStatus");
+    const tbody = document.querySelector("#tabelaChamados tbody");
+
+    let chamados = [];
+
+    // 🔹 Carrega os chamados da API
+    async function carregarChamados() {
+      try {
+        const resp = await fetch(API_URL);
+        if (!resp.ok) throw new Error("Erro ao buscar chamados.");
+
+        chamados = await resp.json();
+        exibirChamados(chamados);
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="9">❌ Erro ao carregar chamados.</td></tr>`;
+      }
+    }
+
+    // 🔹 Exibe os chamados
+    function exibirChamados(lista) {
+      tbody.innerHTML = "";
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9">Nenhum chamado encontrado.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(c => {
+        const data = new Date(c.criadoEm).toLocaleString("pt-BR");
+        const linha = document.createElement("tr");
+
+        linha.innerHTML = `
+          <td>${c.id}</td>
+          <td>${data}</td>
+          <td>Usuário #${c.usuarioId}</td>
+          <td>${c.categoria || "-"}</td>
+          <td>${c.titulo || "-"}</td>
+          <td class="prioridade">${c.prioridade || "-"}</td>
+          <td class="status">${c.status || "-"}</td>
+          <td>${c.responsavelId ? "Técnico #" + c.responsavelId : "—"}</td>
+          <td><button class="btn-detalhes" onclick="abrirChamado(${c.id})">🔍 Ver</button></td>
+        `;
+
+        tbody.appendChild(linha);
+      });
+    }
+
+    // 🔹 Filtro dinâmico
+    function filtrarChamados() {
+      const texto = busca.value.toLowerCase();
+      const status = filtroStatus.value.toLowerCase();
+
+      const filtrados = chamados.filter(c => {
+        const textoLinha =
+          (c.titulo || "").toLowerCase() +
+          (c.categoria || "").toLowerCase() +
+          (c.status || "").toLowerCase() +
+          (c.usuarioId?.toString() || "");
+        const correspondeTexto = textoLinha.includes(texto);
+        const correspondeStatus = !status || (c.status || "").toLowerCase().includes(status);
+        return correspondeTexto && correspondeStatus;
+      });
+
+      exibirChamados(filtrados);
+    }
+
+    // 🔹 Abre o chamado detalhado
+    function abrirChamado(id) {
+      window.location.href = `../chamado-tecnico/index.html?id=${id}`;
+    }
+
+    busca.addEventListener("input", filtrarChamados);
+    filtroStatus.addEventListener("change", filtrarChamados);
+
+    // 🔹 Voltar ao menu
+    function voltar() {
+      window.location.href = "../login page/index.html";
+    }
+
+    // Inicializa
+    window.addEventListener("DOMContentLoaded", carregarChamados);
+  </script>
+</body>
+
+</html>

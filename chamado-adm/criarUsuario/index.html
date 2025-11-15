@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criar Usuário - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">👥</div>
+      <h1>Criar Novo Usuário</h1>
+    </div>
+
+    <form class="form">
+      <div class="input-box">
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" placeholder="Digite o nome completo" required />
+      </div>
+
+      <div class="input-box">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="Digite o e-mail do usuário" required />
+      </div>
+
+      <div class="input-box">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="Crie uma senha" required />
+      </div>
+
+      <div class="input-box">
+        <label for="confirmar">Confirmar Senha</label>
+        <input type="password" id="confirmar" placeholder="Repita a senha" required />
+      </div>
+
+      <div class="input-box">
+        <label for="tipo">Função</label>
+        <select id="tipo" required>
+          <option value="" disabled selected hidden>Selecione o tipo de usuário</option>
+          <option value="colaborador">Colaborador</option>
+          <option value="tecnico">Técnico</option>
+          <option value="administrador">Administrador</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button type="button" class="btn-voltar" onclick="window.location.href='../index.html'">← Voltar</button>
+        <button type="button" class="btn-cadastrar" onclick="criarUsuario()">Cadastrar Usuário</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/usuarios"; // ajuste a porta se necessário
+
+    async function criarUsuario() {
+      const nome = document.getElementById("nome").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+      const confirmar = document.getElementById("confirmar").value.trim();
+      const tipo = document.getElementById("tipo").value;
+
+      if (!nome || !email || !senha || !confirmar || !tipo) {
+        alert("⚠️ Preencha todos os campos!");
+        return;
+      }
+
+      if (senha !== confirmar) {
+        alert("❌ As senhas não conferem!");
+        return;
+      }
+
+      const novoUsuario = {
+        nome: nome,
+        email: email,
+        senhaHash: senha,
+        papel: tipo.charAt(0).toUpperCase() + tipo.slice(1)
+      };
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(novoUsuario)
+        });
+
+        if (!resp.ok) {
+          const erro = await resp.text();
+          alert(`❌ Erro ao cadastrar usuário: ${erro}`);
+          return;
+        }
+
+        alert("✅ Usuário cadastrado com sucesso!");
+        window.location.href = "../index.html"; // volta ao painel admin
+
+      } catch (err) {
+        console.error(err);
+        alert("❌ Falha ao conectar à API. Verifique se ela está rodando.");
+      }
+    }
+  </script>
+</body>
+
+</html>

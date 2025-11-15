@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Administrador - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">🏢</div>
+      <h1>Painel do Administrador</h1>
+    </div>
+
+    <!-- Botões principais -->
+    <div class="buttons">
+      <button class="btn btn-criar" onclick="window.location.href='criarUsuario/index.html'">➕ Criar Usuário</button>
+      <button class="btn btn-relatorios" onclick="window.location.href='relatorios/index.html'">📈 Relatórios</button>
+      <button class="btn btn-acompanhar" onclick="window.location.href='../acompanharchamados/index.html'">📋 Acompanhar Chamados</button>
+      <button class="btn btn-faq" onclick="window.location.href='../FAQ/index.html'">❓ FAQ</button>
+    </div>
+
+    <h2>Lista de Chamados</h2>
+    <table id="tabelaChamados">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Data / Hora</th>
+          <th>Usuário</th>
+          <th>Descrição</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5" style="text-align:center;">Carregando chamados...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="voltar-container">
+      <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/chamados";
+
+    // 🔹 Carrega todos os chamados da API
+    async function carregarChamados() {
+      const tbody = document.querySelector("#tabelaChamados tbody");
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Carregando...</td></tr>`;
+
+      try {
+        const resp = await fetch(API_URL);
+        if (!resp.ok) throw new Error("Erro ao conectar com a API.");
+        const chamados = await resp.json();
+
+        if (chamados.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Nenhum chamado encontrado.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = "";
+        chamados.forEach(c => {
+          const tr = document.createElement("tr");
+
+          // 🔸 Define cor do status
+          let statusClass = "";
+          if (c.status === "Aberto") statusClass = "color:#2563eb;font-weight:600;";
+          else if (c.status === "Em andamento") statusClass = "color:#f59e0b;font-weight:600;";
+          else if (c.status === "Fechado") statusClass = "color:#10b981;font-weight:600;";
+
+          // 🔸 Adiciona linha na tabela
+          tr.innerHTML = `
+            <td>${c.id}</td>
+            <td>${new Date(c.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td>
+            <td>${c.usuarioId ? "Usuário #" + c.usuarioId : "-"}</td>
+            <td>${c.descricao}</td>
+            <td style="${statusClass}">${c.status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red;text-align:center;">❌ Erro ao carregar os chamados. Verifique se a API está rodando.</td></tr>`;
+      }
+    }
+
+    // 🔹 Botão voltar
+    function voltar() {
+      window.location.href = "../login page/index.html";
+    }
+
+    // 🔹 Carrega os chamados automaticamente ao abrir
+    window.addEventListener("DOMContentLoaded", carregarChamados);
+  </script>
+</body>
+
+</html>

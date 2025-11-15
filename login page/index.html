@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <title>HelpSeek Login</title>
+</head>
+
+<body>
+  <main class="container">
+    <form id="loginForm">
+      <h1>Login HelpSeek</h1>
+
+      <div class="input-box">
+        <input id="email" placeholder="Usuário (e-mail)" type="email" required>
+        <i class="bx bxs-user"></i>
+      </div>
+
+      <div class="input-box">
+        <input id="senha" placeholder="Senha" type="password" required>
+        <i class="bx bxs-lock-alt"></i>
+      </div>
+
+      <div class="lembrar-senha">
+        <label>
+          <input type="checkbox" id="lembrar"> Lembrar senha
+        </label>
+        <a href="esquecisenha/index.html">Esqueci a senha</a>
+      </div>
+
+      <button type="submit" class="login">Login</button>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value;
+
+      try {
+        const response = await fetch("http://localhost:5000/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, senha })
+        });
+
+        if (response.status === 401) {
+          alert("Usuário ou senha incorretos!");
+          return;
+        }
+
+        if (!response.ok) {
+          alert("Erro ao conectar à API. Verifique o servidor.");
+          return;
+        }
+
+        const user = await response.json();
+        console.log("Login bem-sucedido:", user);
+
+        // Armazena os dados do usuário localmente
+        localStorage.setItem("usuario", JSON.stringify(user));
+
+        // Se o checkbox 'lembrar senha' estiver marcado, salva também o e-mail
+        if (document.getElementById("lembrar").checked) {
+          localStorage.setItem("emailLembrado", email);
+        } else {
+          localStorage.removeItem("emailLembrado");
+        }
+
+        // Redireciona conforme o papel
+        switch (user.papel) {
+          case "Administrador":
+            window.location.href = "../chamado-adm/index.html";
+            break;
+          case "Tecnico":
+            window.location.href = "../chamado-tecnico/index.html";
+            break;
+          case "Colaborador":
+          default:
+            window.location.href = "../chamado-colaborador/index.html";
+            break;
+        }
+
+      } catch (err) {
+        console.error("Erro de conexão:", err);
+        alert("Não foi possível conectar à API. Verifique se o servidor está rodando.");
+      }
+    });
+
+    // ✅ Carrega o e-mail salvo se "lembrar senha" tiver sido usado antes
+    window.addEventListener("DOMContentLoaded", () => {
+      const emailSalvo = localStorage.getItem("emailLembrado");
+      if (emailSalvo) {
+        document.getElementById("email").value = emailSalvo;
+        document.getElementById("lembrar").checked = true;
+      }
+    });
+  </script>
+</body>
+
+</html>

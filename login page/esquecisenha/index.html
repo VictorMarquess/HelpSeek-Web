@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esqueci Minha Senha - HelpSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="form-box">
+      <div class="logo">HelpSeek 🔐</div>
+      <h1>Esqueci minha senha</h1>
+      <p class="descricao">
+        Digite o e-mail cadastrado no sistema. Enviaremos um link para redefinir sua senha.
+      </p>
+
+      <form>
+        <div class="input-box">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" placeholder="exemplo@email.com" required />
+        </div>
+
+        <button type="button" class="btn-enviar" onclick="enviarEmail()">Enviar Link</button>
+        <button type="button" class="btn-voltar" onclick="window.location.href='../login/index.html'">← Voltar ao Login</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    function enviarEmail() {
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        alert("⚠️ Por favor, digite seu e-mail.");
+        return;
+      }
+      alert(`📩 Um link de redefinição foi enviado para ${email} (simulação).`);
+      document.getElementById('email').value = '';
+    }
+  </script>
+
+  <script>
+    function voltar() {
+      if (document.referrer && document.referrer !== window.location.href) {
+        history.back();
+      } else {
+        window.location.href = "../index.html";
+      }
+    }
+  </script>
+</body>
+</html>
